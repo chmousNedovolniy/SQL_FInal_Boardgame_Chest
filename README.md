@@ -29,7 +29,7 @@ https://docs.google.com/spreadsheets/d/1URr1k26vbH2b8VuHWAVHqas2sSAuN_nFDDzPLuoi
 по ссылке
 https://drive.google.com/file/d/1JDEeFeTGveSWuTdH32qPw50h7VLSlK8d/view?usp=sharing
 
-или вв каталоге `etc` если вы ищете [pdf](etc/ER-diagram.pdf) или drawio [xlsx](etc/ER-diagram.drawio) версию
+или вв каталоге `etc` если вы ищете [pdf](etc/ER-diagram.pdf) или [drawio](etc/ER-diagram.drawio) версию
 
 В случае вопросов или замечаний буду рад услышать ваше мнение по почте или в личных сообщениях телеграм.
 
