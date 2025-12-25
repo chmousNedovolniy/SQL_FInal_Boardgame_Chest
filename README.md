@@ -23,13 +23,13 @@
 
 Со словарём данных можно ознакомиться по ссылке
 https://docs.google.com/spreadsheets/d/1URr1k26vbH2b8VuHWAVHqas2sSAuN_nFDDzPLuoi4Oc/edit?usp=sharing
-или в каталоге [etc](etc/data_dictionary.csv)
+или в каталоге `etc` если вы ищете [pdf](etc/Dictionary.pdf) или [xlsx](etc/Dictionary.xlsx)  версию
 
 С редактируемой версией ER-диаграммы в полном разрешении можно ознакомиться
 по ссылке
 https://drive.google.com/file/d/1JDEeFeTGveSWuTdH32qPw50h7VLSlK8d/view?usp=sharing
 
-или в pdf-формате в каталоге [etc](etc/er-diagram.drawio)
+или вв каталоге `etc` если вы ищете [pdf](etc/ER-diagram.pdf) или drawio [xlsx](etc/ER-diagram.drawio) версию
 
 В случае вопросов или замечаний буду рад услышать ваше мнение по почте или в личных сообщениях телеграм.
 
