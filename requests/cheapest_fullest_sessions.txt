@@ -1,0 +1,131 @@
+# Найдём 
+
+```
+WITH upcoming_sessions AS (
+    SELECT
+        s.id AS session_id,
+        s.title AS session_title,
+        s.system_name,
+        s.master_name,
+        s.location_code,
+        s.start_time,
+        s.available_spots,
+        s.min_level,
+        (s.max_players - s.available_spots) AS current_players
+    FROM rpg_club.sessions s
+    WHERE s.start_time > CURRENT_TIMESTAMP
+        AND s.available_spots > 0
+),
+
+system_requirements AS (
+    SELECT
+        s.name AS system_name,
+        s.costume_required,
+        s.dice_required,
+        s.figurines_required
+    FROM rpg_club.systems s
+    JOIN upcoming_sessions us ON s.name = us.system_name
+),
+
+-- Минимальная цена для каждого типа компонента (по всей базе)
+min_component_prices AS (
+    SELECT
+        c.category,
+        MIN(c.price) AS min_price
+    FROM rpg_club.components c
+    WHERE c.category IN ('dice', 'costume', 'figurine')
+    GROUP BY c.category
+),
+
+-- Суммарная минимальная стоимость компонентов для системы
+total_component_cost AS (
+    SELECT
+        sr.system_name,
+        COALESCE(
+            SUM(
+                CASE
+                    WHEN sr.dice_required = TRUE AND mcp.category = 'dice' THEN mcp.min_price
+                    WHEN sr.costume_required = TRUE AND mcp.category = 'costume' THEN mcp.min_price
+                    WHEN sr.figurines_required = TRUE AND mcp.category = 'figurine' THEN mcp.min_price
+                    ELSE 0
+                END
+            ),
+            0
+        ) AS total_min_cost
+    FROM system_requirements sr
+    CROSS JOIN min_component_prices mcp
+    GROUP BY sr.system_name
+),
+
+-- Заполненность цифровых ресурсов (число не-NULL полей)
+resource_completeness AS (
+    SELECT
+        r.system_name,
+        (
+            (CASE WHEN r.player_book IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN r.master_book IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN r.bestiary IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN r.character_sheet IS NOT NULL THEN 1 ELSE 0 END)
+        ) AS filled_fields_count
+    FROM rpg_club.resources r
+    JOIN upcoming_sessions us ON r.system_name = us.system_name
+),
+
+-- Финальный расчёт рейтинга
+ranked_sessions AS (
+    SELECT
+        us.session_id,
+        us.session_title,
+        us.system_name,
+        us.master_name,
+        us.location_code,
+        us.start_time,
+        us.available_spots,
+        us.min_level,
+        us.current_players,
+        tc.total_min_cost,
+        rc.filled_fields_count,
+        ROW_NUMBER() OVER (
+            ORDER BY
+                tc.total_min_cost ASC,
+                us.start_time ASC,
+                rc.filled_fields_count DESC
+        ) AS rank
+    FROM upcoming_sessions us
+    JOIN total_component_cost tc ON us.system_name = tc.system_name
+    LEFT JOIN resource_completeness rc ON us.system_name = rc.system_name
+)
+
+-- Выводим топ-10 самых дешёвых сессий
+SELECT
+    rank,
+    session_id,
+    session_title,
+    system_name,
+    master_name,
+    location_code,
+    start_time,
+    available_spots,
+    min_level,
+    current_players,
+    total_min_cost AS min_components_cost_rub,
+    filled_fields_count AS resources_completeness_score
+FROM ranked_sessions
+WHERE rank <= 10
+ORDER BY rank ASC;
+
+```
+
+ rank | session_id |         session_title         |     system_name     |   master_name    | location_code |     start_time      | available_spots | min_level | current_players | min_components_cost_rub | resources_completeness_score 
+------+------------+-------------------------------+---------------------+------------------+---------------+---------------------+-----------------+-----------+-----------------+-------------------------+------------------------------
+    1 |          3 | Расследование в Аркхеме       | Call of Cthulhu 7e  | Алексей Кузнецов | library2      | 2025-12-28 20:00:00 |               2 |           |               2 |                   50.00 |                            3
+    2 |         41 | Тайна заброшенной лаборатории | Cyberpunk 2020      | Артём Никитин    | mir_cafe      | 2026-01-10 19:00:00 |               3 |         3 |               1 |                   50.00 |                            3
+    3 |         42 | Охота на оборотня             | Call of Cthulhu 6e  | Алексей Орлов    | n_503         | 2026-01-12 20:00:00 |               2 |         2 |               2 |                   50.00 |                            4
+    4 |         45 | Спасение принцессы            | Dungeon World       | Игорь Соколов    | coworking3    | 2026-01-20 17:00:00 |               3 |         1 |               0 |                   50.00 |                            3
+    5 |         50 | Детектив в тумане             | Monster of the Week | Роман Зайцев     | n_503         | 2026-02-03 20:00:00 |               4 |         2 |               1 |                   50.00 |                            3
+    6 |          4 | Киберпанк: Улицы Найт-Сити    | Cyberpunk RED       | Иван Петров      | pear_cafe     | 2025-12-30 19:00:00 |               3 |           |               2 |                  100.00 |                            3
+    7 |          4 | Киберпанк: Улицы Найт-Сити    | Cyberpunk RED       | Иван Петров      | pear_cafe     | 2025-12-30 19:00:00 |               3 |           |               2 |                  100.00 |                            3
+    8 |         43 | Дипломатия на краю света      | GURPS               | Дмитрий Волков   | hall_2        | 2026-01-15 18:00:00 |               6 |         4 |               2 |                  100.00 |                            3
+    9 |         43 | Дипломатия на краю света      | GURPS               | Дмитрий Волков   | hall_2        | 2026-01-15 18:00:00 |               6 |         4 |               2 |                  100.00 |                            3
+   10 |         44 | Ограбление банка              | Blades in the Dark  | Роман Зайцев     | r_508         | 2026-01-17 19:30:00 |               5 |         3 |               1 |                  100.00 |                            3
+(10 строк)

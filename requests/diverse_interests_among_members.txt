@@ -1,0 +1,55 @@
+WITH participants_with_systems AS (
+-- 1. Мастера: берём из Sessions (через master_name → Members.name)
+SELECT
+m.name AS participant,
+'master' AS role,
+s.system_name
+FROM rpg_club.members m
+JOIN rpg_club.sessions s ON m.name = s.master_name
+WHERE m.category = 'master'
+
+
+UNION ALL
+
+-- 2. Игроки: запросы из Requests (player_name → Members.name, system_name → Systems.name)
+SELECT
+r.player_name AS participant,
+'player' AS role,
+r.system_name
+FROM rpg_club.requests r
+),
+
+participant_summary AS (
+SELECT
+participant,
+role,
+COUNT(DISTINCT system_name) AS unique_systems,
+STRING_AGG(DISTINCT system_name, ', ' ORDER BY system_name) AS systems_list
+FROM participants_with_systems
+GROUP BY participant, role 
+)                      
+ 
+-- Итоговый вывод: топ‑10 участников по числу систем
+SELECT                                              
+participant,
+role,
+unique_systems,
+systems_list
+FROM participant_summary
+ORDER BY unique_systems DESC, participant
+LIMIT 10;
+
+    participant     |  role  | unique_systems |                 systems_list                 
+--------------------+--------+----------------+----------------------------------------------
+ Артём Никитин      | master |              3 | Cyberpunk 2020, Cyberpunk RED, Savage Worlds
+ Иван Петров        | master |              3 | Cyberpunk RED, D&D 5e, Fate Core
+ Алексей Кузнецов   | master |              2 | Call of Cthulhu 7e, D&D 5e
+ Игорь Соколов      | master |              2 | Blades in the Dark, Dungeon World
+ Михаил Петров      | master |              2 | Pathfinder 2e, Traveller
+ Роман Зайцев       | master |              2 | Blades in the Dark, Monster of the Week
+ Алексей Орлов      | master |              1 | Call of Cthulhu 6e
+ Алина Кузнецова    | player |              1 | Call of Cthulhu 7e
+ Анастасия Смирнова | player |              1 | Pathfinder 2e
+ Анна Иванова       | player |              1 | Call of Cthulhu 7e
+(10 строк)
+

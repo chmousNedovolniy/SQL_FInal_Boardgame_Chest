@@ -1,0 +1,40 @@
+WITH session_matches AS (
+    SELECT
+        s.id AS session_id,
+        s.title,
+        s.start_time,
+        r.player_name,
+        COUNT(*) OVER (PARTITION BY s.id) AS total_requests_for_session
+    FROM rpg_club.sessions s
+    JOIN rpg_club.requests r ON s.system_name = r.system_name
+    WHERE s.start_time > CURRENT_TIMESTAMP
+)
+SELECT DISTINCT
+    session_id,
+    title,
+    start_time,
+    total_requests_for_session
+FROM session_matches
+ORDER BY total_requests_for_session DESC, start_time
+LIMIT 10;
+
+ session_id |             title             |     start_time      | total_requests_for_session 
+------------+-------------------------------+---------------------+----------------------------
+          2 | Тайна древнего храма          | 2025-12-27 18:00:00 |                          4
+          5 | Приключения в Фейрун          | 2025-12-29 17:00:00 |                          4
+         47 | Турнир магов                  | 2026-01-25 18:00:00 |                          4
+         54 | Поиски артефакта              | 2026-02-12 17:00:00 |                          4
+          3 | Расследование в Аркхеме       | 2025-12-28 20:00:00 |                          2
+          6 | Судьба героев                 | 2026-01-02 16:00:00 |                          1
+         41 | Тайна заброшенной лаборатории | 2026-01-10 19:00:00 |                          1
+         43 | Дипломатия на краю света      | 2026-01-15 18:00:00 |                          1
+         44 | Ограбление банка              | 2026-01-17 19:30:00 |                          1
+         45 | Спасение принцессы            | 2026-01-20 17:00:00 |                          1
+
+
+
+
+
+
+
+

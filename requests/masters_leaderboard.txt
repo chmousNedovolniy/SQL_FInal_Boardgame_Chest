@@ -1,0 +1,25 @@
+SELECT
+    m.name,
+    COUNT(s.id) AS session_count,
+    ROUND(AVG(i.rating), 1) AS avg_rating,
+    RANK() OVER (ORDER BY COUNT(s.id) DESC, AVG(i.rating) DESC) AS master_rank
+FROM rpg_club.members m
+JOIN rpg_club.sessions s ON m.name = s.master_name
+JOIN rpg_club.impressions i ON m.name = i.master_name
+WHERE m.category = 'master'
+GROUP BY m.name
+HAVING COUNT(s.id) >= 1
+ORDER BY master_rank
+LIMIT 5;
+
+
+       name       | session_count | avg_rating | master_rank 
+------------------+---------------+------------+-------------
+ Иван Петров      |             6 |        5.0 |           1
+ Михаил Петров    |             6 |        5.0 |           1
+ Артём Никитин    |             6 |        4.5 |           3
+ Игорь Соколов    |             4 |        5.0 |           4
+ Алексей Кузнецов |             4 |        4.5 |           5
+(5 строк)
+
+
