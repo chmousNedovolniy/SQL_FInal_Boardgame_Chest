@@ -1,3 +1,6 @@
+-- Попробуем забронировать сессию
+-- Придется разобраться с транзакциями и прокидываниями переменных внутрь, и, честно говоря, я не уверен, что у меня всё полностью получилось
+
 BEGIN;
 
 -- 1. Проверяем существование сессии и блокируем строку
@@ -29,13 +32,13 @@ WITH current_state AS (
 SELECT
     CASE
         WHEN (SELECT available_spots FROM current_state) = :initial - 1
-        THEN '✅ Успешно забронировано! Осталось мест: ' || (SELECT available_spots FROM current_state)
-        ELSE '❌ Нет свободных мест или сессия не существует'
+        THEN 'Успешно забронировано! Осталось мест: ' || (SELECT available_spots FROM current_state)
+        ELSE 'Нет свободных мест или сессия не существует'
     END AS result;
 
 
 -- 5. Принудительный откат при ошибке
--- Если бронь не прошла, запрос вернёт NULL → ON_ERROR_STOP вызовет ROLLBACK
+-- Если бронь не прошла, запрос вернёт NULL ON_ERROR_STOP вызовет ROLLBACK
 SELECT
     CASE
         WHEN NOT EXISTS (

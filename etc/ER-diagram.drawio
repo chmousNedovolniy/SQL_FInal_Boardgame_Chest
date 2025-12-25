@@ -303,17 +303,8 @@
             <mxPoint x="510" y="610" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="bX-mIH_ELuF6Vs_ym93v-105" edge="1" parent="1" source="bX-mIH_ELuF6Vs_ym93v-106" style="endArrow=none;html=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="X2P4KRVIg1f2eKOYWps7-2" value="">
-          <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="120" y="560" as="sourcePoint" />
-            <mxPoint x="350" y="460" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="bX-mIH_ELuF6Vs_ym93v-106" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=none;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" value="PK: id" vertex="1">
-          <mxGeometry height="90" width="140" x="50" y="560" as="geometry" />
-        </mxCell>
-        <mxCell id="bX-mIH_ELuF6Vs_ym93v-107" parent="bX-mIH_ELuF6Vs_ym93v-106" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="FK: player_name, system_name&lt;br&gt;Other: min level,&lt;div&gt;info&lt;/div&gt;" vertex="1">
-          <mxGeometry height="64" width="140" y="26" as="geometry" />
+        <mxCell id="bX-mIH_ELuF6Vs_ym93v-111" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;ER-диаграмма БД &quot;Сундук настольный&quot;&lt;/h1&gt;&lt;p&gt;Честно говоря, не ожидал, что работать с цифровым инструментом будет настолько сложнее, чем на бумаге, да и путаться между нотациями Чена и вороньей лапкой легко. Я постарался совместить подходы и показать кто к кому обращается и с каким типом связи. В идеале бы использовать стрелки из нотации Чена, но они не позволяют аккуратно добавить надпись. Необязательность соединения показывал через 1 и 0 в начале стрелки, почти все связи 1-N или 0-N, кроме Systems и Resources, которые сопоставляются 1 к 1, о чём подробнее в главном тер-файле.&lt;br&gt;Чтобы не загромождать диаграмму признаками, отдельно вынес их в словарь с примерами, который вы можете найти в той же папке /etc.&lt;/p&gt;" vertex="1">
+          <mxGeometry height="190" width="490" x="230" y="20" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
